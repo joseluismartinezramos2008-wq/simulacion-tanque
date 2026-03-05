@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulación Calentamiento de Tanque</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#eef2f7;
+}
+
+.panel{
+display:flex;
+justify-content:center;
+gap:80px;
+margin-top:20px;
+}
+
+.tanque{
+width:120px;
+height:250px;
+border:4px solid #333;
+position:relative;
+background:white;
+}
+
+#agua{
+position:absolute;
+bottom:0;
+width:100%;
+height:40%;
+background:#4da6ff;
+}
+
+.termometro{
+position:absolute;
+right:-30px;
+bottom:0;
+width:15px;
+height:220px;
+border:2px solid black;
+background:white;
+}
+
+#mercurio{
+position:absolute;
+bottom:0;
+width:100%;
+height:10%;
+background:red;
+}
+
+canvas{
+max-width:700px;
+margin-top:30px;
+}
+
+button{
+padding:10px;
+margin:5px;
+font-size:16px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h2>Simulación: Calentamiento de un tanque de agua</h2>
+
+<p id="ecuacion">
+T(t) = Tₐ + (Tmax − Tₐ)(1 − e<sup>−kt</sup>)
+</p>
+
+<div class="panel">
+
+<div class="tanque">
+
+<div id="agua"></div>
+
+<div class="termometro">
+<div id="mercurio"></div>
+</div>
+
+</div>
+
+</div>
+
+<p>Tiempo: <span id="tiempo">0</span> s</p>
+<p>Temperatura: <span id="temp">20</span> °C</p>
+
+<button onclick="iniciar()">Iniciar</button>
+<button onclick="detener()">Detener</button>
+<button onclick="reiniciar()">Reiniciar</button>
+
+<canvas id="grafica"></canvas>
+
+<script>
+
+let Tamb = 20
+let Tmax = 90
+let k = 0.03
+
+let tiempo = 0
+let intervalo
+
+let tiempos = []
+let temperaturas = []
+
+const ctx = document.getElementById("grafica")
+
+const chart = new Chart(ctx,{
+type:"line",
+data:{
+labels:tiempos,
+datasets:[{
+label:"Temperatura °C",
+data:temperaturas,
+borderWidth:2
+}]
+},
+options:{
+animation:false,
+scales:{
+x:{title:{display:true,text:"Tiempo"}},
+y:{min:15,max:100,title:{display:true,text:"Temperatura"}}
+}
+}
+})
+
+function modelo(t){
+
+return Tamb+(Tmax-Tamb)*(1-Math.exp(-k*t))
+
+}
+
+function simular(){
+
+let temp = modelo(tiempo)
+
+document.getElementById("tiempo").innerText = tiempo
+document.getElementById("temp").innerText = temp.toFixed(2)
+
+tiempos.push(tiempo)
+temperaturas.push(temp)
+
+chart.update()
+
+let nivel = temp
+
+document.getElementById("mercurio").style.height = nivel + "%"
+document.getElementById("agua").style.height = nivel + "%"
+
+tiempo++
+
+}
+
+function iniciar(){
+
+intervalo = setInterval(simular,200)
+
+}
+
+function detener(){
+
+clearInterval(intervalo)
+
+}
+
+function reiniciar(){
+
+clearInterval(intervalo)
+
+tiempo = 0
+tiempos = []
+temperaturas = []
+
+chart.data.labels = tiempos
+chart.data.datasets[0].data = temperaturas
+chart.update()
+
+document.getElementById("tiempo").innerText = 0
+document.getElementById("temp").innerText = 20
+
+document.getElementById("mercurio").style.height = "10%"
+document.getElementById("agua").style.height = "40%"
+
+}
+
+</script>
+
+</body>
+</html>
